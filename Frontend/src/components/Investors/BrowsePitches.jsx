@@ -37,11 +37,7 @@ const BrowsePitches = () => {
     }
     try {
       const token = localStorage.getItem("token");
-      // const res = await axios.post(
-      //   "/api/investors/create-checkout-session",
-      //   { amount: parseInt(amount, 10) },
-      //   { headers: { Authorization: `Bearer ${token}` } }
-      // );
+     
       const res = await axios.post(
         "/api/investors/create-checkout-session",
         {

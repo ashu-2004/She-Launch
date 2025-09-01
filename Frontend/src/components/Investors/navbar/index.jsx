@@ -87,12 +87,8 @@ export const Navbar = () => {
     );
     profileImageSrc = `data:${profileData.profileImage.contentType};base64,${base64String}`;
   }
-
-
-
   return (
     <>
-
       <Box
         display="flex"
         alignItems="center"
@@ -140,20 +136,21 @@ export const Navbar = () => {
           </div>
 
           {showDropdown && (
-            <Box
-              sx={{
-                position: "absolute",
-                top: "150%",
-                right: 0,
-                backgroundColor: "#fff",
-                borderRadius: "8px",
-                boxShadow: "0 8px 20px rgba(0,0,0,0.15)",
-                overflow: "hidden",
-                transition: "all 0.3s ease-in-out",
-                minWidth: "160px",
-                zIndex: 999,
-              }}
-            >
+           <Box
+  sx={{
+    position: "absolute",  // ✅ Not relative — absolute positions it over other elements
+    top: "150%",
+    right: 0,
+    backgroundColor: "#fff",
+    borderRadius: "8px",
+    boxShadow: "0 8px 20px rgba(0,0,0,0.15)",
+    overflow: "hidden",
+    transition: "all 0.3s ease-in-out",
+    minWidth: "160px",
+    zIndex: 1300,  // ✅ Increased
+  }}
+>
+
               <a
               onClick={() => setShowModal(true)}
                 // href="#"

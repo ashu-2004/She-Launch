@@ -294,6 +294,13 @@ export const SideBar = () => {
             icon={<MdOutlineBusiness />}
             collapsed={collapsed}
           />
+
+          <Item
+            title="My Investments"
+            path="/investors/investments"
+            icon={<MdOutlineBusiness />}
+            collapsed={collapsed}
+          />
                 <Item
                       title="My Connections"
                       path="/investors/myconnections"
@@ -333,12 +340,12 @@ export const SideBar = () => {
             icon={<FaBusinessTime />}
             collapsed={collapsed}
           />
-          <Item
+          {/* <Item
             title="My Investments"
             path="/investors/myinvestments"
             icon={<AiFillEdit />}
             collapsed={collapsed}
-          />
+          /> */}
         </Menu>
       </Box>
     </Sidebar>

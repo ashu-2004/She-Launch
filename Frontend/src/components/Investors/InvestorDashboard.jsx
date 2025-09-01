@@ -236,7 +236,7 @@ const InvestorDashboard = () => {
       {/* Suggested Startups */}
     <Card className="mb-4 shadow-sm border-0">
   <Card.Body>
-    <Card.Title className="text-primary fs-4 mb-3">🚀 Suggested Startups for You</Card.Title>
+    <Card.Title className="text-primary fs-4 mb-3">Suggested Startups for You</Card.Title>
 
     {suggestedStartups.length === 0 ? (
       <p className="text-muted">No suggested startups found.</p>

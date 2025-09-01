@@ -3,6 +3,7 @@ const Investor = require("../models/investorModel");
 const Connection = require("../models/connectionModel");
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
 const Investment = require("../models/investmentModel");
+const mongoose = require("mongoose");
 
 exports.createSession = async (req, res) => {
   const { amount, entrepreneurId } = req.body; // <-- get entrepreneurId
@@ -45,18 +46,16 @@ exports.postPaymentData = async (req, res) => {
     const event = stripe.webhooks.constructEvent(
       req.body,
       sig,
-      process.env.STRIPE_WEBHOOK_SECRET // set this from your dashboard
+      process.env.STRIPE_WEBHOOK_SECRET
     );
 
     if (event.type === "checkout.session.completed") {
       const session = event.data.object;
 
-      // ✅ Extract metadata you set earlier
       const investorId = session.metadata.investorId;
       const entrepreneurId = session.metadata.entrepreneurId;
-      const amount = session.metadata.amount;
+      const amount = Number(session.metadata.amount); // ✅ fixed here
 
-      // ✅ Save to MongoDB
       const investment = new Investment({
         investorId,
         entrepreneurId,
@@ -65,7 +64,14 @@ exports.postPaymentData = async (req, res) => {
 
       await investment.save();
 
-      // console.log('✅ Investment saved to DB:', investment);
+      const entrepreneur = await Entrepreneur.findById(entrepreneurId);
+      if (!entrepreneur) {
+        console.error("❌ Entrepreneur not found");
+        return res.status(404).send("Entrepreneur not found");
+      }
+
+      entrepreneur.raisedfunds += amount;
+      await entrepreneur.save();
     }
 
     res.status(200).send();
@@ -521,3 +527,110 @@ exports.getSuggestedStartups = async (req, res) => {
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
+
+exports.getTotalInvestments = async (req, res) => {
+  try {
+    // Extract investorId from the token (assuming middleware sets req.user)
+    const investorId = req.user.id;  
+
+    const result = await Investment.aggregate([
+      {
+        $match: { investorId: new mongoose.Types.ObjectId(investorId) } 
+      },
+      {
+        $group: {
+          _id: null,
+          totalAmount: { $sum: "$amount" }
+        }
+      }
+    ]);
+
+    const total = result.length > 0 ? result[0].totalAmount : 0;
+
+    res.json({ totalInvestments: total });
+  } catch (err) {
+    console.error("Error fetching total investments:", err);
+    res.status(500).json({ error: "Server error" });
+  }
+};
+
+
+exports.getMonthlyInvestmentsByInvestor = async (req, res) => {
+  try {
+    const investorId = req.user.id; 
+
+    const result = await Investment.aggregate([
+      { $match: { investorId: new mongoose.Types.ObjectId(investorId) } }, // filter by investor
+      {
+        $group: {
+          _id: { year: { $year: "$createdAt" }, month: { $month: "$createdAt" } },
+          totalAmount: { $sum: "$amount" },
+        },
+      },
+      { $sort: { "_id.year": 1, "_id.month": 1 } },
+    ]);
+
+    const monthlyData = result.map(item => ({
+      month: new Date(item._id.year, item._id.month - 1).toLocaleString("default", { month: "short" }),
+      total: item.totalAmount,
+    }));
+
+    res.json(monthlyData);
+  } catch (err) {
+    console.error("Error fetching monthly investments:", err);
+    res.status(500).json({ error: "Server error" });
+  }
+};
+
+exports.getInvestedEntrepreneurs = async (req, res) => {
+  try {
+    const investorId = req.user.id; // from token middleware
+    console.log("Investor ID from token:", investorId);
+
+    const result = await Investment.aggregate([
+      { $match: { investorId: new mongoose.Types.ObjectId(investorId) } },
+      {
+        $group: {
+          _id: "$entrepreneurId",
+          totalInvested: { $sum: "$amount" },
+        },
+      },
+      {
+        $lookup: {
+          from: "users", // collection name in MongoDB (check your User model -> collection name is usually 'users')
+          localField: "_id",
+          foreignField: "_id",
+          as: "entrepreneur",
+        },
+      },
+      { $unwind: "$entrepreneur" }, // convert array to object
+      {
+        $project: {
+          _id: 0,
+          entrepreneurId: "$_id",
+          totalInvested: 1,
+          name: "$entrepreneur.name",
+          role: "$entrepreneur.role",
+          handle: "$entrepreneur.handle",
+          description: "$entrepreneur.description",
+          profileImage: "$entrepreneur.profileImage",
+        },
+      },
+    ]);
+
+    
+
+    if (!result.length) {
+      return res.status(404).json({ message: "No investments found" });
+    }
+
+    res.json({ entrepreneurs: result });
+  } catch (error) {
+    console.error("Error fetching entrepreneurs:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+
+
+

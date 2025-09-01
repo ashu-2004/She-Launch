@@ -39,6 +39,8 @@ import IdeaGenerator from "../components/IdeaGenerator";
 import MyConnectionsInvestors from "../components/Investors/MyConnectionsInvestors";
 import UpdateProfileInvestor from "../components/Investors/UpdateProfileInvestor";
 import Investor_Messages from "../components/Investors/Investor_Messages";
+import InvestorInvestments from "../components/Investors/Investments";
+import Investments from "../components/Main_User/Investments";
 
 const VITE_ENCRYPTION_KEY = "SheLaunch"; // ❗ Move to .env in production
 
@@ -200,6 +202,10 @@ const AppRoutes = () => {
             path="messages"
             element={<UserRoleRoute role="investor" component={<Investor_Messages />} />}
           />
+          <Route
+            path="investments"
+            element={<UserRoleRoute role="investor" component={<InvestorInvestments />} />}
+          />
 
         </Route>
 
@@ -277,6 +283,15 @@ const AppRoutes = () => {
             path="savedmentors"
             element={
               <UserRoleRoute role="entrepreneur" component={<SavedMentors />} />
+            }
+          />
+          <Route
+            path="investments"
+            element={
+              <UserRoleRoute
+                role="entrepreneur"
+                component={<Investments />}
+              />
             }
           />
         </Route>

@@ -7,16 +7,7 @@ import CryptoJS from "crypto-js";
 import Cookies from "js-cookie";
 import Swal from "sweetalert2";
 
-
 const EntrepreneurLogin = () => {
-
-  // const [signinData, setSigninData] = useState({
-  //   email: "",
-  //   password: "",
-  // });
-  // const handleSigninChange = (e) => {
-  //   setSigninData({ ...signinData, [e.target.name]: e.target.value });
-  // };
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const VITE_ENCRYPTION_KEY = "SheLaunch";
@@ -24,7 +15,7 @@ const EntrepreneurLogin = () => {
 
   const handleLogin = async (event) => {
     event.preventDefault();
- try {
+    try {
       const response = await axios.post("/api/users/login", {
         identifier: email, // sending email as identifier
         password: password,
@@ -49,7 +40,7 @@ const EntrepreneurLogin = () => {
         name: user.name || "Unknown",
       };
 
-      if ([ "admin","investor", "enterpreneur"].includes(role)) {
+      if (["admin", "investor", "enterpreneur"].includes(role)) {
         cookieValue.name = user.name;
       } else {
         cookieValue.name = "Unknown";
@@ -94,42 +85,51 @@ const EntrepreneurLogin = () => {
     <div className="auth-background d-flex justify-content-center align-items-center">
       <Card className="auth-card glass-card shadow">
         <h3 className="text-center text-white mb-4">
-              Login for Entrepreneur, Investor or Admin
+          Login for Entrepreneur, Investor or Admin
         </h3>
 
-     
-          <Form onSubmit={handleLogin}>
-            <Form.Group className="mb-3">
-              <Form.Control
-                type="email"
-                name="email"
-                placeholder="Email"
-               value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </Form.Group>
+        <Form onSubmit={handleLogin}>
+          <Form.Group className="mb-3">
+            <Form.Control
+              type="email"
+              name="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </Form.Group>
 
-            <Form.Group className="mb-3">
-              <Form.Control
-                type="password"
-                name="password"
-                placeholder="Password"
-               value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </Form.Group>
+          <Form.Group className="mb-3">
+            <Form.Control
+              type="password"
+              name="password"
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </Form.Group>
 
-            <Button type="submit" className="btn-purple w-100">
-              Sign In
-            </Button>
-          </Form>
-       
+          <Button type="submit" className="btn-purple w-100">
+            Sign In
+          </Button>
+        </Form>
+
         <div className="text-center mt-3">
-         <Link to="/enterpreneurRegister" style={{ textDecoration: "none", color: "white",fontSize:"1.2rem" }}>
-              New Entrepreneur ? <span style={{ fontWeight: "bold", color: "#0d6efd" }}>Register Here</span>
-           </Link>
+          <Link
+            to="/enterpreneurRegister"
+            style={{
+              textDecoration: "none",
+              color: "white",
+              fontSize: "1.2rem",
+            }}
+          >
+            New Entrepreneur ?{" "}
+            <span style={{ fontWeight: "bold", color: "#0d6efd" }}>
+              Register Here
+            </span>
+          </Link>
         </div>
       </Card>
     </div>

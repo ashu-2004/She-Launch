@@ -27,9 +27,9 @@ export const SideBar = () => {
   const theme = useTheme();
   const colors = tokens(theme.palette.mode);
   const [pendingRequests, setPendingRequests] = useState([]);
-const [unreadMessages, setUnreadMessages] = useState([]);
+  const [unreadMessages, setUnreadMessages] = useState([]);
   const { authUser } = useContext(AuthContext);
- const fetchUnreadMessages = async () => {
+  const fetchUnreadMessages = async () => {
     const token = localStorage.getItem("token");
     try {
       const response = await axios.get(`/api/messages/unread/${authUser._id}`, {
@@ -42,12 +42,11 @@ const [unreadMessages, setUnreadMessages] = useState([]);
     }
   };
 
-useEffect(() => {
-  if (authUser && authUser._id) {
-    fetchUnreadMessages();
-  }
-}, [authUser]);
-
+  useEffect(() => {
+    if (authUser && authUser._id) {
+      fetchUnreadMessages();
+    }
+  }, [authUser]);
 
   const fetchConnections = async () => {
     const token = localStorage.getItem("token");
@@ -77,7 +76,6 @@ useEffect(() => {
         {!collapsed && title}
       </MenuItem>
     );
-   
 
     return collapsed ? (
       <Tooltip
@@ -253,13 +251,12 @@ useEffect(() => {
             icon={<FaBusinessTime />}
             collapsed={collapsed}
           />{" "}
-          {/* <Item
-            title="My Connections"
-            path="/entrepreneur/myconnections"
+          <Item
+            title="Investments"
+            path="/entrepreneur/investments"
             icon={<FaBusinessTime />}
             collapsed={collapsed}
-          /> */}
-          
+          />{" "}
           <Item
             title="My Connections"
             path="/entrepreneur/myconnections"
@@ -287,7 +284,7 @@ useEffect(() => {
             }
             collapsed={collapsed}
           />
-         <Item
+          <Item
             title="Messages"
             path="/entrepreneur/messages"
             icon={

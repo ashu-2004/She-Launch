@@ -660,10 +660,6 @@ exports.updateConnectionStatus = async (req, res) => {
   try {
     const { connectionId, status } = req.body;
 
-    if (typeof status !== "boolean") {
-      return res.status(400).json({ message: "Status must be boolean (true/false)." });
-    }
-
     // Find the connection by ID
     const connection = await Connection.findById(connectionId);
     if (!connection) {

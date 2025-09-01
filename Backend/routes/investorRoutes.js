@@ -117,9 +117,18 @@ router.post(
   "/create-checkout-session",
   isUserLoggedIn,
   authorizeRole("investor"),
+  checkInvestorApproval,
   investorUpload, // ✅ proper middleware function
   investorController.createSession
 );
+
+router.get("/getTotalInvestemnts", isUserLoggedIn,  authorizeRole("investor"),
+ investorController.getTotalInvestments);
+
+ router.get("/getMonthlyInvestments", isUserLoggedIn,  authorizeRole("investor"),
+ investorController.getMonthlyInvestmentsByInvestor);
+
+ router.get("/invested-entrepreneurs", isUserLoggedIn,authorizeRole("investor"), investorController.getInvestedEntrepreneurs);
 
 // router.post(
 //   "/api/webhook",
